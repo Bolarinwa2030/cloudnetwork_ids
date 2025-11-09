@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Intrusion Detection Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    #chart-container {
+      width: 90%;
+      height: 70%;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <h1>🛡️ Real-Time Intrusion Detection Dashboard</h1>
+  <div id="chart-container">
+    <canvas id="trafficChart"></canvas>
+  </div>
+
+  <script>
+    const ctx = document.getElementById("trafficChart").getContext("2d");
+
+    const chart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: "Normal Traffic",
+            borderColor: "#10b981",
+            backgroundColor: "rgba(16, 185, 129, 0.2)",
+            data: [],
+            tension: 0.3,
+          },
+          {
+            label: "Malicious Traffic",
+            borderColor: "#ef4444",
+            backgroundColor: "rgba(239, 68, 68, 0.2)",
+            data: [],
+            tension: 0.3,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            ticks: { color: "#94a3b8" },
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: "#94a3b8" },
+          },
+        },
+        plugins: {
+          legend: {
+            labels: { color: "#e2e8f0" },
+          },
+        },
+      },
+    });
+
+    // Fetch new data every 10 seconds
+    async function updateChart() {
+      const response = await fetch("/data");
+      const data = await response.json();
+      const history = data.history || [];
+
+      chart.data.labels = history.map((_, i) => i + 1);
+      chart.data.datasets[0].data = history.map(h => h.normal);
+      chart.data.datasets[1].data = history.map(h => h.malicious);
+      chart.update();
+    }
+
+    setInterval(updateChart, 10000);
+    updateChart();
+  </script>
+</body>
+</html>
